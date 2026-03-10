@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=80", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glow"
+version = "0.0.2"
+description = "Make things Glow"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Florian Dambrine", email = "android.florian@gmail.com" },
+]
+license = { text = "GNU GPLv3" }
+dependencies = [
+    "ansicolors>=1.1.8",
+    "dynaconf>=3.1,<4",
+    "APScheduler>=3.10.4,<4",
+    "Flask-APScheduler>=1.13.1,<2",
+    "flask-cors>=6,<7",
+    "Flask>=3,<4",
+    "gunicorn>=23,<24",
+    "evdev>=1.9; platform_system == 'Linux'",
+]
+
+[project.optional-dependencies]
+test = [
+    "coverage>=7.6",
+    "genbadge[coverage]>=1.1.2",
+    "pytest>=8.4",
+    "pytest-cov>=6",
+    "pytest-logger>=0.5.1",
+    "ruff>=0.12.0",
+]
+docs = [
+    "sphinx>=7,<9",
+    "sphinx-rtd-theme>=3,<4",
+    "sphinxcontrib-mermaid>=1,<2",
+]
+dev = [
+    "coverage>=7.6",
+    "genbadge[coverage]>=1.1.2",
+    "pre-commit>=4,<5",
+    "pytest>=8.4",
+    "pytest-cov>=6",
+    "pytest-logger>=0.5.1",
+    "ruff>=0.12.0",
+    "sphinx>=7,<9",
+    "sphinx-rtd-theme>=3,<4",
+    "sphinxcontrib-mermaid>=1,<2",
+    "tox>=4.28",
+]
+rpi = [
+    "RPi.GPIO==0.7.1; platform_system == 'Linux'",
+    "rpi-ws281x==4.2.4",
+]
+
+[project.scripts]
+glow-api = "glow.wsgi:main"
+
+[tool.setuptools]
+package-dir = { "" = "lib" }
+include-package-data = true
+script-files = ["bin/glow", "bin/glow-demo"]
+
+[tool.setuptools.packages.find]
+where = ["lib"]
+
+[tool.pytest.ini_options]
+log_cli = true
+log_cli_level = "INFO"
+log_cli_format = "%(asctime)s [%(levelname)5s] %(message)s (%(filename)s:%(lineno)s)"
+log_cli_date_format = "%Y-%m-%d %H:%M:%S"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 88
+extend-include = ["bin/glow", "bin/glow-demo"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E203"]

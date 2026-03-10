@@ -3,6 +3,7 @@
 
 # Import flask dependencies
 from flask import Blueprint, jsonify
+
 from glow.conf import settings
 
 # Define a blueprint

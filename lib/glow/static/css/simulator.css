@@ -1,0 +1,443 @@
+@font-face {
+  font-family: "Gitch";
+  src: url("../fonts/gitchgitch.otf") format("opentype");
+  font-display: swap;
+}
+
+:root {
+  --sim-bg: #140f0c;
+  --sim-panel: rgba(33, 24, 20, 0.88);
+  --sim-panel-strong: rgba(47, 35, 28, 0.95);
+  --sim-border: rgba(222, 170, 108, 0.26);
+  --sim-text: #f5e8d2;
+  --sim-muted: #c9b18b;
+  --sim-accent: #f3a93b;
+  --sim-accent-cool: #6fe7ff;
+  --sim-shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(243, 169, 59, 0.12), transparent 32%),
+    linear-gradient(180deg, #1a130f 0%, #0f0b09 100%);
+  color: var(--sim-text);
+}
+
+.simulator-shell {
+  position: relative;
+  padding: 3rem 1.5rem 8rem;
+  overflow: hidden;
+}
+
+.simulator-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent);
+  pointer-events: none;
+}
+
+.simulator-hero,
+.simulator-controls-panel,
+.simulator-panel {
+  position: relative;
+  z-index: 1;
+  margin: 0 auto 1.5rem;
+  max-width: 1300px;
+  border: 1px solid var(--sim-border);
+  border-radius: 28px;
+  background: var(--sim-panel);
+  box-shadow: var(--sim-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.simulator-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(220px, 0.8fr);
+  gap: 2rem;
+  padding: 2.4rem;
+}
+
+.simulator-kicker {
+  margin: 0 0 0.5rem;
+  color: var(--sim-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.simulator-title {
+  margin: 0;
+  font-family: "Gitch", "Lato", sans-serif;
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  line-height: 0.94;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.simulator-copy,
+.simulator-section-copy {
+  margin: 1rem 0 0;
+  color: var(--sim-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.simulator-status-card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.4rem;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(111, 231, 255, 0.08), transparent),
+    var(--sim-panel-strong);
+  border: 1px solid rgba(111, 231, 255, 0.18);
+}
+
+.simulator-status-label {
+  color: var(--sim-accent-cool);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.simulator-status-value {
+  margin-top: 0.5rem;
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.simulator-status-meta {
+  margin-top: 0.6rem;
+  color: var(--sim-muted);
+}
+
+.simulator-controls-panel,
+.simulator-panel {
+  padding: 1.6rem;
+}
+
+.simulator-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+
+.simulator-section-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.simulator-global-actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.simulator-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem;
+}
+
+.simulator-control-card {
+  padding: 1rem;
+  border-radius: 18px;
+  border: 1px solid rgba(243, 169, 59, 0.14);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.simulator-control-card.is-active {
+  border-color: rgba(111, 231, 255, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(111, 231, 255, 0.12);
+}
+
+.simulator-control-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.simulator-control-meta {
+  color: var(--sim-muted);
+  font-size: 0.88rem;
+}
+
+.simulator-control-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.simulator-action {
+  padding: 0.65rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--sim-text);
+  cursor: pointer;
+  font-weight: 700;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.simulator-action:hover {
+  transform: translateY(-1px);
+}
+
+.simulator-action-start {
+  background: linear-gradient(135deg, rgba(111, 231, 255, 0.2), rgba(111, 231, 255, 0.06));
+  border-color: rgba(111, 231, 255, 0.3);
+}
+
+.simulator-action-stop {
+  background: linear-gradient(135deg, rgba(243, 169, 59, 0.18), rgba(243, 169, 59, 0.04));
+  border-color: rgba(243, 169, 59, 0.28);
+}
+
+.simulator-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.simulator-panel-inspector,
+.simulator-panel-bookshelf {
+  width: 100%;
+}
+
+.simulator-bookshelf-grid {
+  position: relative;
+  min-height: 760px;
+  aspect-ratio: 1717 / 1536;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(11, 8, 6, 0.9), rgba(22, 16, 12, 0.94)),
+    radial-gradient(circle at top, rgba(243, 169, 59, 0.08), transparent 35%);
+  border: 1px solid rgba(243, 169, 59, 0.1);
+  overflow: hidden;
+}
+
+.simulator-bookshelf-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0, rgba(111, 231, 255, 0.03) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.simulator-empty {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+  color: var(--sim-muted);
+  text-align: center;
+  padding: 2rem;
+}
+
+.simulator-box {
+  position: absolute;
+  border-radius: 22px;
+  border: 2px solid rgba(243, 169, 59, 0.18);
+  background:
+    linear-gradient(180deg, rgba(90, 61, 38, 0.38), rgba(42, 29, 21, 0.7)),
+    rgba(255, 255, 255, 0.02);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    inset 0 -18px 28px rgba(0, 0, 0, 0.18);
+}
+
+.simulator-box-title {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.95rem;
+  margin: 0;
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 232, 210, 0.88);
+}
+
+.simulator-segment {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.simulator-segment-label {
+  position: absolute;
+  max-width: 70%;
+  padding: 0.28rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(12, 9, 7, 0.72);
+  border: 1px solid rgba(111, 231, 255, 0.14);
+  color: var(--sim-text);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.simulator-segment-label.edge-top,
+.simulator-segment-label.edge-bottom {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.simulator-segment-label.is-perimeter {
+  top: 1rem;
+  bottom: auto;
+}
+
+.simulator-segment-label.edge-top {
+  top: 1.6rem;
+}
+
+.simulator-segment-label.edge-bottom {
+  bottom: 1.2rem;
+}
+
+.simulator-segment-label.edge-left,
+.simulator-segment-label.edge-right {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.simulator-segment-label.edge-left {
+  left: 1rem;
+}
+
+.simulator-segment-label.edge-right {
+  right: 1rem;
+}
+
+.sim-led,
+.sim-track-led {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.08);
+  transition:
+    background-color 70ms linear,
+    transform 120ms ease,
+    box-shadow 120ms ease,
+    opacity 120ms ease;
+  will-change: background-color, transform;
+}
+
+.sim-led {
+  margin-left: -6px;
+  margin-top: -6px;
+}
+
+[data-strip-name].is-highlighted .sim-led,
+[data-strip-name].is-highlighted .sim-track-led,
+.simulator-control-card.is-highlighted {
+  box-shadow: 0 0 0 1px rgba(111, 231, 255, 0.32), 0 0 22px rgba(111, 231, 255, 0.22);
+}
+
+.simulator-strip-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  min-height: 120px;
+  padding: 1rem;
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(15, 11, 9, 0.92), rgba(31, 23, 18, 0.92));
+  border: 1px solid rgba(243, 169, 59, 0.12);
+}
+
+.sim-track-led {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: 4px;
+}
+
+.sim-track-led.is-boundary-start {
+  box-shadow: inset 3px 0 0 rgba(111, 231, 255, 0.9);
+}
+
+.sim-track-led.is-boundary-stop {
+  box-shadow: inset -3px 0 0 rgba(243, 169, 59, 0.9);
+}
+
+.simulator-strip-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.simulator-legend-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: 18px;
+  border: 1px solid rgba(243, 169, 59, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+}
+
+.simulator-legend-card.is-highlighted {
+  border-color: rgba(111, 231, 255, 0.26);
+  box-shadow: inset 0 0 0 1px rgba(111, 231, 255, 0.08);
+}
+
+.simulator-legend-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.simulator-legend-meta {
+  margin-top: 0.35rem;
+  color: var(--sim-muted);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 1080px) {
+  .simulator-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .simulator-bookshelf-grid {
+    min-height: 520px;
+  }
+}
+
+@media (max-width: 720px) {
+  .simulator-shell {
+    padding: 1.5rem 1rem 7rem;
+  }
+
+  .simulator-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .simulator-bookshelf-grid {
+    min-height: 360px;
+  }
+
+  .sim-track-led {
+    width: 14px;
+    height: 14px;
+  }
+}

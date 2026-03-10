@@ -16,6 +16,7 @@ class Effect(metaclass=ABCMeta):
         self._pixels = None
         self._offsets = None
         self._brightness = None
+        self._context = {}
 
     def __str__(self):
         return "{} (pixels={}, offsets={}, brightness={})".format(
@@ -54,6 +55,9 @@ class Effect(metaclass=ABCMeta):
     def offset(self) -> None:
         pass
 
+    def set_context(self, **kwargs) -> None:
+        self._context.update(kwargs)
+
     def apply(self, pixels: PixelListType) -> PixelListType:
         # if self._pixels is None:
         self._initialize(pixels)
@@ -62,7 +66,7 @@ class Effect(metaclass=ABCMeta):
         brightness = self.dim()
         self.offset()
 
-        logger.info("pixels={}".format(self._pixels))
+        logger.debug("pixels={}".format(self._pixels))
 
         # Return the new pixels shape
         new_pixels = []

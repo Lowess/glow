@@ -25,7 +25,11 @@ class Light(object):
 
     def __repr__(self):
         return "<{}>(uid={}, name={}, pin={}, state={})".format(
-            self._uid, self._name, self._pin, self._state
+            self.__class__.__name__,
+            self._uid,
+            self._name,
+            self._pin,
+            self._state,
         )
 
     def __str__(self):

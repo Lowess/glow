@@ -32,6 +32,9 @@ class LightManager:
         GPIO.setup(light.pin, GPIO.OUT)
         self._lights.append(light)
 
+    def clear(self):
+        self._lights = []
+
     def get(self, uid):
         for light in self._lights:
             logger.info(light)

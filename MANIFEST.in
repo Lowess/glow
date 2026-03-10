@@ -1,3 +1,4 @@
 include lib/glow/settings.toml
+include bin/glow
 graft lib/glow/static
 graft lib/glow/templates

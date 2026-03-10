@@ -1,0 +1,84 @@
+- name: Prepare Raspberry Pi SPI support for Glow
+  hosts: glow
+  become: true
+  gather_facts: true
+
+  vars:
+    glow_user: pi
+    glow_boot_config_candidates:
+      - /boot/firmware/config.txt
+      - /boot/config.txt
+
+  tasks:
+    - name: Pick Raspberry Pi boot config path
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop: "{{ glow_boot_config_candidates }}"
+      register: glow_boot_config_stats
+
+    - name: Set Raspberry Pi boot config fact
+      ansible.builtin.set_fact:
+        glow_boot_config: >-
+          {{
+            (glow_boot_config_stats.results
+             | selectattr('stat.exists')
+             | map(attribute='stat.path')
+             | first)
+          }}
+
+    - name: Fail if Raspberry Pi boot config was not found
+      ansible.builtin.fail:
+        msg: "Could not find config.txt under /boot/firmware or /boot."
+      when: glow_boot_config is not defined or not glow_boot_config
+
+    - name: Enable SPI in Raspberry Pi boot config
+      ansible.builtin.lineinfile:
+        path: "{{ glow_boot_config }}"
+        regexp: '^dtparam=spi='
+        line: 'dtparam=spi=on'
+      notify: reboot pi
+
+    - name: Ensure SPI kernel modules load at boot
+      ansible.builtin.copy:
+        dest: /etc/modules-load.d/glow-spi.conf
+        mode: "0644"
+        content: |
+          spi_bcm2835
+          spidev
+      notify:
+        - load spi_bcm2835
+        - load spidev
+
+    - name: Ensure Glow user can access SPI and GPIO devices
+      ansible.builtin.user:
+        name: "{{ glow_user }}"
+        groups:
+          - spi
+          - gpio
+        append: true
+      notify: reboot pi
+
+    - name: Check whether spidev device exists
+      ansible.builtin.stat:
+        path: /dev/spidev0.0
+      register: glow_spidev
+
+    - name: Warn when reboot is still needed for /dev/spidev0.0
+      ansible.builtin.debug:
+        msg: >-
+          /dev/spidev0.0 is not present yet. Reboot is required before Glow can
+          initialize the strip over SPI.
+      when: not glow_spidev.stat.exists
+
+  handlers:
+    - name: load spi_bcm2835
+      ansible.builtin.command: modprobe spi_bcm2835
+      changed_when: false
+
+    - name: load spidev
+      ansible.builtin.command: modprobe spidev
+      changed_when: false
+
+    - name: reboot pi
+      ansible.builtin.reboot:
+        msg: "Rebooting to apply SPI configuration for Glow"

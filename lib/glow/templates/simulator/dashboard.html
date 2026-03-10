@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+
+{% include 'header.html' %}
+
+{% block title %}Glow Simulator{% endblock %}
+
+{% block head %}
+<link href="{{ url_for('static', filename='css/simulator.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="simulator-shell">
+  <section class="simulator-hero">
+    <div>
+      <p class="simulator-kicker">Local visual simulator</p>
+      <h2 class="simulator-title">Bookshelf light choreography without the Raspberry Pi.</h2>
+      <p class="simulator-copy">
+        This view projects the single LED snake onto your shelf layout while keeping the real strip order visible for debugging.
+      </p>
+    </div>
+    <div class="simulator-status-card">
+      <div class="simulator-status-label">Frame</div>
+      <div id="sim-frame-id" class="simulator-status-value">0</div>
+      <div id="sim-frame-meta" class="simulator-status-meta">Waiting for first frame</div>
+    </div>
+  </section>
+
+  <section class="simulator-controls-panel">
+    <div class="simulator-section-header">
+      <div>
+        <p class="simulator-kicker">Controls</p>
+        <h3>Trigger glow jobs</h3>
+      </div>
+      <div class="simulator-global-actions">
+        <button type="button" class="simulator-action simulator-action-start" data-strip="__all__" data-state="on">Start all</button>
+        <button type="button" class="simulator-action simulator-action-stop" data-strip="__all__" data-state="off">Stop all</button>
+      </div>
+    </div>
+    <div id="simulator-controls" class="simulator-controls"></div>
+  </section>
+
+  <section class="simulator-stage">
+    <div class="simulator-panel simulator-panel-inspector">
+      <div class="simulator-section-header">
+        <div>
+          <p class="simulator-kicker">Debug</p>
+          <h3>Raw strip inspector</h3>
+        </div>
+        <p class="simulator-section-copy">This is the real LED order seen by the shared `PixelStrip` buffer.</p>
+      </div>
+      <div id="simulator-strip-track" class="simulator-strip-track"></div>
+      <div id="simulator-strip-legend" class="simulator-strip-legend"></div>
+    </div>
+
+    <div class="simulator-panel simulator-panel-bookshelf">
+      <div class="simulator-section-header">
+      <div>
+        <p class="simulator-kicker">Projection</p>
+        <h3>Bookshelf view</h3>
+      </div>
+        <p class="simulator-section-copy">Box geometry comes from `glow.simulator.boxes`; strips can wrap a full perimeter, an inverted U, or a single configured edge.</p>
+      </div>
+      <div id="simulator-bookshelf-grid" class="simulator-bookshelf-grid"></div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% include 'footer.html' %}
+
+{% block javascript %}
+{{ super() }}
+<script>
+  window.GLOW_SIMULATOR_BOOTSTRAP = {{ simulator_state|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+{% endblock %}

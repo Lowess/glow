@@ -8,3 +8,10 @@ def Color(red, green, blue):
     and 255 is the highest intensity.
     """
     return (red << 16) | (green << 8) | blue
+
+
+def TrueColor(rgb):
+    b = (rgb >> 16) & 0xFF
+    g = (rgb >> 8) & 0xFF
+    r = rgb & 0xFF
+    return (r, g, b)

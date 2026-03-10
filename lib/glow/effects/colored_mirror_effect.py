@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 class ColoredMirrorEffect(NColorEffect, MirrorEffect):
     """
-      TODO: Color -> Mix of both
+    TODO: Color -> Mix of both
     """
 
     def __init__(

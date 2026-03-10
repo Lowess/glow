@@ -20,6 +20,9 @@ class StripManager:
     def add(self, strip):
         self._strips.append(strip)
 
+    def clear(self):
+        self._strips = []
+
     @property
     def strips(self):
         return self._strips

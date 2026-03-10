@@ -1,0 +1,299 @@
+#!/usr/bin/env python3
+
+"""Remote-controlled Glow scenes driven from configuration."""
+
+import argparse
+import logging
+from dataclasses import dataclass
+from select import select
+from typing import Iterable
+
+from evdev import InputDevice
+from glow.colors import palette
+from glow.conf import settings
+from glow.effects import ColoredMirrorEffect, ColoredWheelEffect, NColorEffect
+from glow.strips import GlowStrip, StripFactory
+
+logging.getLogger("glow").setLevel(logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class Scene:
+    name: str
+    strips: list[GlowStrip]
+
+
+class RemoteController:
+    COMMANDS = {
+        (458827, 1, 0): "left_pressed",
+        (458827, 0, 0): "left_released",
+        (458830, 1, 0): "right_pressed",
+        (458830, 0, 0): "right_released",
+        (458981, 1, 458814, 1, 0): "play_pressed",
+        (458981, 0, 458814, 0, 0): "play_released",
+        (458793, 1, 0): "pause_pressed",
+        (458793, 0, 0): "pause_released",
+        (458757, 1, 0): "fullscreen_pressed",
+        (458757, 0, 0): "fullscreen_released",
+    }
+
+    def __init__(self, device: str) -> None:
+        self._device = InputDevice(device)
+
+    def close(self) -> None:
+        self._device.close()
+
+    def read_command(self) -> str | None:
+        select([self._device], [], [])
+
+        values = tuple(event.value for event in self._device.read())
+        return self.COMMANDS.get(values)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-s",
+        "--scene",
+        "-t",
+        "--theme",
+        dest="scene",
+        help="Scene name to start with",
+    )
+    parser.add_argument("-d", "--device", help="Input device path")
+    parser.add_argument("-w", "--wait", type=float, help="Refresh rate override")
+    parser.add_argument("--size", type=int, help="Pixel count override")
+    parser.add_argument(
+        "--list-scenes", action="store_true", help="Print configured scene names"
+    )
+    return parser
+
+
+def get_setting(container, key: str, default=None):
+    if container is None:
+        return default
+
+    if hasattr(container, "get"):
+        value = container.get(key, container.get(key.upper(), default))
+        return default if value is None else value
+
+    return getattr(container, key, getattr(container, key.upper(), default))
+
+
+def resolve_colors(color_names: Iterable[str]) -> list:
+    return [palette[color_name] for color_name in color_names]
+
+
+def build_effect(strip_config):
+    effect_type = get_setting(strip_config, "effect")
+    colors = resolve_colors(get_setting(strip_config, "colors", []))
+    ncolors = int(get_setting(strip_config, "ncolors", 1))
+    effect_name = get_setting(
+        strip_config,
+        "effect_name",
+        f"{get_setting(strip_config, 'name', 'strip')}-effect",
+    )
+
+    if not effect_type:
+        if not colors:
+            return []
+        return [NColorEffect(name=effect_name, colors=colors, ncolors=ncolors)]
+
+    if effect_type == "ncolor":
+        return [NColorEffect(name=effect_name, colors=colors, ncolors=ncolors)]
+
+    if effect_type == "colored_mirror":
+        return [
+            ColoredMirrorEffect(
+                name=effect_name,
+                colors=colors,
+                ncolors=ncolors,
+                offset=int(get_setting(strip_config, "offset", 1)),
+                converge=bool(get_setting(strip_config, "converge", True)),
+            )
+        ]
+
+    if effect_type == "colored_wheel":
+        return [
+            ColoredWheelEffect(
+                name=effect_name,
+                colors=colors,
+                ncolors=ncolors,
+                offset=int(get_setting(strip_config, "offset", 1)),
+            )
+        ]
+
+    raise ValueError(f"Unsupported effect type: {effect_type}")
+
+
+def build_scene_strips(
+    scene_config, neopixel, wait: float, size: int
+) -> list[GlowStrip]:
+    scene_type = get_setting(scene_config, "type", "strip_sequence")
+    scene_wait = float(get_setting(scene_config, "wait", wait))
+
+    if scene_type == "full_panel":
+        return [
+            GlowStrip(
+                name=get_setting(scene_config, "name", "full-panel"),
+                strip=neopixel,
+                start=0,
+                stop=size,
+                effects=[
+                    NColorEffect(
+                        name=(
+                            f"{get_setting(scene_config, 'name', 'full-panel')}-effect"
+                        ),
+                        colors=resolve_colors(get_setting(scene_config, "colors", [])),
+                        ncolors=int(get_setting(scene_config, "ncolors", 10)),
+                    )
+                ],
+                delay=scene_wait,
+            )
+        ]
+
+    strips = []
+    strip_configs = list(get_setting(scene_config, "strips", []))
+    scale_to_size = bool(get_setting(scene_config, "scale_to_size", False))
+    source_size = max(
+        (int(get_setting(strip_config, "stop", 0)) for strip_config in strip_configs),
+        default=size,
+    )
+
+    for strip_config in strip_configs:
+        start = int(get_setting(strip_config, "start", 0))
+        stop = int(get_setting(strip_config, "stop", 0))
+
+        if scale_to_size and source_size:
+            start = round(start * size / source_size)
+            stop = round(stop * size / source_size)
+
+        strips.append(
+            GlowStrip(
+                name=get_setting(strip_config, "name", "unknown"),
+                strip=neopixel,
+                start=start,
+                stop=stop,
+                effects=build_effect(strip_config),
+                delay=scene_wait,
+            )
+        )
+    return strips
+
+
+def build_scenes(remote_config, neopixel, wait: float, size: int) -> list[Scene]:
+    scenes = []
+    for scene_config in get_setting(remote_config, "scenes", []):
+        scene_name = get_setting(scene_config, "name", f"scene-{len(scenes)}")
+        scenes.append(
+            Scene(
+                name=scene_name,
+                strips=build_scene_strips(
+                    scene_config=scene_config,
+                    neopixel=neopixel,
+                    wait=wait,
+                    size=size,
+                ),
+            )
+        )
+
+    if not scenes:
+        raise ValueError("No glow_remote scenes are configured")
+
+    return scenes
+
+
+def clear_pixels(neopixel, size: int) -> None:
+    for index in range(size):
+        neopixel.setPixelColor(index, palette["none"])
+    neopixel.show()
+
+
+def render_scene(scene: Scene, neopixel, size: int) -> None:
+    logger.info("Rendering scene %s", scene.name)
+    clear_pixels(neopixel=neopixel, size=size)
+    for strip in scene.strips:
+        strip.render()
+
+
+def find_scene_index(scenes: list[Scene], scene_name: str | None) -> int:
+    if scene_name is None:
+        return 0
+
+    for index, scene in enumerate(scenes):
+        if scene.name == scene_name:
+            return index
+
+    raise ValueError(f"Unknown scene: {scene_name}")
+
+
+def main() -> int:
+    args = build_parser().parse_args()
+    remote_config = settings.get("GLOW_REMOTE", {})
+
+    device = args.device or get_setting(remote_config, "device", "/dev/input/event0")
+    wait = float(
+        args.wait if args.wait is not None else get_setting(remote_config, "wait", 0.2)
+    )
+    size = int(
+        args.size
+        if args.size is not None
+        else get_setting(remote_config, "size", settings.GLOW.NEOPIXEL.SIZE)
+    )
+    initial_scene_name = args.scene or get_setting(remote_config, "initial_scene")
+
+    neopixel = StripFactory.create(size=size)
+    scenes = build_scenes(
+        remote_config=remote_config,
+        neopixel=neopixel,
+        wait=wait,
+        size=size,
+    )
+
+    if args.list_scenes:
+        for scene in scenes:
+            print(scene.name)
+        return 0
+
+    controller = RemoteController(device=device)
+    active_scene_index = find_scene_index(scenes, initial_scene_name)
+
+    logger.info("Glow remote started with %s scenes", len(scenes))
+    render_scene(scenes[active_scene_index], neopixel=neopixel, size=size)
+
+    try:
+        while True:
+            command = controller.read_command()
+            if command is None:
+                continue
+
+            logger.info("Received %s", command)
+
+            if command == "play_pressed":
+                render_scene(scenes[active_scene_index], neopixel=neopixel, size=size)
+                continue
+
+            if command == "pause_pressed":
+                clear_pixels(neopixel=neopixel, size=size)
+                continue
+
+            if command == "left_pressed":
+                active_scene_index = (active_scene_index - 1) % len(scenes)
+                render_scene(scenes[active_scene_index], neopixel=neopixel, size=size)
+                continue
+
+            if command == "right_pressed":
+                active_scene_index = (active_scene_index + 1) % len(scenes)
+                render_scene(scenes[active_scene_index], neopixel=neopixel, size=size)
+
+    except KeyboardInterrupt:
+        logger.warning("Glow is shutting down")
+        return 0
+    finally:
+        controller.close()
+        clear_pixels(neopixel=neopixel, size=size)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

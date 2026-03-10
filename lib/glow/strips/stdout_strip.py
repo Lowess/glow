@@ -1,10 +1,15 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
+
 from colors import color
+
 from glow.colors import Color
+from glow.simulator.state import frame_store
+from glow.simulator.terminal import terminal_renderer
+from glow.strips.mode import requested_simulator_mode
 
 
-class StdoutPixelStrip(object):
+class SimulatorPixelStrip(object):
     def __init__(
         self,
         num,
@@ -37,15 +42,17 @@ class StdoutPixelStrip(object):
 
         # Create ws2811_t structure and fill in parameters.
         self._leds = [Color(0, 0, 0)] * num
+        self._brightness = brightness
 
         # Initialize the channel in use
         self._channel = channel
+        self._mode = requested_simulator_mode(has_hardware=False)
 
     def __repr__(self):
         return "<%r>" % self
 
     def __str__(self):
-        return self.show()
+        return self._render_terminal()
 
     def _cleanup(self):
         pass
@@ -57,21 +64,29 @@ class StdoutPixelStrip(object):
         """Initialize library, must be called once before other functions are
         called.
         """
-        pass
+        frame_store.publish(self._leds, self._brightness)
 
-    def show(self):
-        """Update the display with the data from the LED buffer."""
+    def _render_terminal(self):
         display = []
 
         for i, _ in enumerate(self._leds):
             c = self.getPixelColorRGB(i)
             display.append(color("▢", bg=(c.r, c.g, c.b)))
 
-        return "|" + "|".join(display) + "|"
+        return "".join(display)
+
+    def show(self):
+        """Update the display with the data from the LED buffer."""
+        display = self._render_terminal()
+        frame_store.publish(self._leds, self._brightness)
+
+        if self._mode == "terminal":
+            terminal_renderer.render(self._leds, self._brightness)
+
+        return display
 
     def setPixelColor(self, n, color):
-        """Set LED at position n to the provided 24-bit color value (in RGB order).
-        """
+        """Set LED at position n to the provided 24-bit color value (in RGB order)."""
         self._leds[n] = color
 
     def setPixelColorRGB(self, n, red, green, blue):
@@ -82,13 +97,13 @@ class StdoutPixelStrip(object):
         self._leds[n] = Color(red, green, blue)
 
     def getBrightness(self):
-        return 255
+        return self._brightness
 
     def setBrightness(self, brightness):
         """Scale each LED in the buffer by the provided brightness.  A brightness
         of 0 is the darkest and 255 is the brightest.
         """
-        pass
+        self._brightness = brightness
 
     def getPixels(self):
         """Return an object which allows access to the LED display data as if
@@ -110,3 +125,6 @@ class StdoutPixelStrip(object):
         setattr(c, "g", self._leds[n] >> 8 & 0xFF)
         setattr(c, "b", self._leds[n] & 0xFF)
         return c
+
+
+StdoutPixelStrip = SimulatorPixelStrip

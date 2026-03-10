@@ -1,71 +1,57 @@
-# :sparkles: glow
+# Glow
 
-[![Build Status](https://cloud.drone.io/api/badges/Lowess/glow/status.svg)](https://cloud.drone.io/Lowess/karrot)
-[![Coverage Status](https://coveralls.io/repos/github/Lowess/glow/badge.svg?branch=master)](https://coveralls.io/github/Lowess/karrot?branch=master)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-black.svg)](https://github.com/psf/black)
-[![Linter: flake8](https://img.shields.io/badge/linter-flake8-blue.svg)](http://flake8.pycqa.org/en/latest/)
-[![Linter: tests](https://img.shields.io/badge/tests-tox-yellow.svg)](hhttps://tox.readthedocs.io/en/latest)
-[![Documentation Status](https://readthedocs.org/projects/karrot/badge/?version=latest)](https://karrot.readthedocs.io/en/latest/?badge=latest)
+Glow is a small Flask application for driving WS281x / NeoPixel LED strips. It can
+run against real Raspberry Pi hardware or fall back to a built-in simulator, which
+makes local development possible on a laptop.
 
-## Developer - Getting-Started
+## Features
 
-* Makefile
+- Configurable strips, colors, effects, and room layout in `lib/glow/settings.toml`
+- Browser-based simulator UI at `/ui` and `/simulator`
+- JSON simulator state endpoint at `/simulator/state`
+- Optional terminal simulator when hardware is unavailable
+- Basic GPIO light control alongside strip rendering
+
+## Requirements
+
+- Python 3.9
+- Optional Raspberry Pi hardware with `rpi-ws281x` for real LED output
+
+## Quick Start
 
 ```bash
-# Install development requirements
-make dev
+uv sync --extra dev
+FLASK_APP=lib/glow FLASK_ENV=development uv run flask run -h 0.0.0.0
+```
 
-# Setup pre-commit hook locally
-pre-commit install
+By default, Glow will use hardware output when the WS281x library is available and
+fall back to the web simulator otherwise.
 
-# Run full tests
+You can force a mode with `GLOW_SIMULATOR_MODE`:
+
+- `web` or `true` to use the browser simulator
+- `terminal` to use the terminal renderer
+- `hardware` or `false` to prefer physical LEDs
+
+## Development
+
+```bash
 make tests
-
-# Build Sphinx documentation locally
 make docs
 ```
 
-* IDE configuration
+`make tests` runs:
 
-VSCode `settings.json`
+- `tox -e lint`
+- `tox -e checkstyle`
+- `tox -e coverage`
 
-```json
-{
-  "editor.formatOnSaveTimeout": 3000,
-  "editor.codeActionsOnSaveTimeout": 3000,
-  "python.linting.pylintEnabled": false,
-  "python.linting.flake8Enabled": true,
-  "python.linting.enabled": true,
-  "python.formatting.provider": "black",
-  "python.formatting.blackPath": "~/.pyenv/shims/black",
-  "python.sortImports.args": [
-    "-rc",
-    "--settings-path",
-    "${workspaceFolder}",
-  ],
-  "[python]": {
-    "editor.formatOnSave": true,
-    "editor.codeActionsOnSave": {
-      "source.organizeImports": true
-    }
-  },
-  "python.pythonPath": "/Users/florian/.pyenv/versions/konnector/bin/python",
-  "python.venvPath": "~/.pyenv/shims",
-  "editor.formatOnPaste": false,
-  "editor.formatOnSave": true,
-}
-```
+Coverage output is written to `htmlcov/`, `tests/results/coverage.xml`, and
+`tests/results/coverage.svg`.
 
-* Formatting & Linters
+## Project Layout
 
- The project uses [Flake8](http://flake8.pycqa.org/en/latest/) linter and [Black](https://black.readthedocs.io/en/latest/) autoformatter
-
-* Tests
-
-Tests are automated with [Tox](https://tox.readthedocs.io/en/latest/) and run with [Pytest](https://docs.pytest.org/en/latest/) suite. [Codecoverage](https://coverage.readthedocs.io/en/latest/) is also reported during test runs.
-
-* Documentation
-
-The documentation can be genered with [Sphinx](https://www.sphinx-doc.org/en/2.0/)
-
-Made with ♥ by Florian Dambrine
+- `lib/glow/` application code, effects, strips, simulator, and Flask blueprints
+- `bin/` helper scripts for local demos and GPIO experiments
+- `tests/units/` unit tests for effects, strips, and simulator behavior
+- `docs/sphinx/` Sphinx documentation sources

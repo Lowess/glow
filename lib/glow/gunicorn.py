@@ -1,16 +1,10 @@
-# !/usr/bin/env python
-# -*- coding: utf-8 -*-
+"""Gunicorn configuration for the Glow web service."""
 
-"""
-  Gunicorn configuration file
-  > http://docs.gunicorn.org/en/stable/settings.html#settings.
-  Usage: -c 'python:harvest.gunicorn'
-"""
-
-from multiprocessing import cpu_count
 from os import environ
 
-bind = "0.0.0.0:" + environ.get("HARVEST_PORT", "5000")
+bind = f"0.0.0.0:{environ.get('GLOW_PORT', '5000')}"
+workers = int(environ.get("GUNICORN_WORKERS", "1"))
 preload_app = True
 max_requests = 1000
-workers = cpu_count()
+accesslog = "-"
+errorlog = "-"

@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 class ColoredWheelEffect(NColorEffect, WheelEffect):
     """
-      TODO: Color -> Mix of both
+    TODO: Color -> Mix of both
     """
 
     def __init__(self, name: str, colors: list, ncolors: int = 2, offset=1):

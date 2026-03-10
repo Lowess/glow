@@ -27,7 +27,7 @@ class MirrorEffect(Effect):
 
     def offset(self) -> None:
         midpoint = self._mirror_center(len(self._offsets))
-        logger.info("Midpoint {}".format(midpoint))
+        logger.debug("Midpoint {}".format(midpoint))
 
         # Split
         l_offsets = self._offsets[0:midpoint]
@@ -44,4 +44,4 @@ class MirrorEffect(Effect):
 
         self._offsets = l_offsets + r_offsets
 
-        logger.info("New offsets {}".format(self._offsets))
+        logger.debug("New offsets {}".format(self._offsets))

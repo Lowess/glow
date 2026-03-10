@@ -9,7 +9,7 @@ logging.handlers.console.formatter = "normal"
 logging.handlers.console.level = "DEBUG"
 logging.handlers.console.stream = "ext://sys.stdout"
 logging.root.handlers = ["console"]
-logging.root.level = "ERROR"
+logging.root.level = "INFO"
 logging.loggers.app.level = "WARNING"
 logging.loggers.glow.level = "DEBUG"
 
@@ -21,7 +21,7 @@ pin = 17
 [default.glow.neopixel]
 
 # Neopixel
-size = 24
+size = 251
 pin = 10 # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
 freq_hz = 800000 # LED signal frequency in hertz (usually 800khz)
 dma = 10 # DMA channel to use for generating signal (try 10)
@@ -31,40 +31,265 @@ channel = 0 # set to '1' for GPIOs 13, 19, 41, 45 or 53
 
 [default.glow.patterns.zen]
 
+[[default.glow.simulator.boxes]]
+id = "box-bottom-right"
+label = "Bottom Right"
+x = 46
+y = 68
+width = 45
+height = 21
+
+[[default.glow.simulator.boxes]]
+id = "square-right"
+label = "Square Right"
+x = 80
+y = 45
+width = 12
+height = 15
+
+[[default.glow.simulator.boxes]]
+id = "box-middle"
+label = "Middle"
+x = 29
+y = 36
+width = 38
+height = 19
+
+[[default.glow.simulator.boxes]]
+id = "box-bottom-left"
+label = "Bottom Left"
+x = 8
+y = 61
+width = 14
+height = 28
+
+[[default.glow.simulator.boxes]]
+id = "square-left"
+label = "Square Left"
+x = 8
+y = 34
+width = 12
+height = 16
+
+[[default.glow.simulator.boxes]]
+id = "box-top-left"
+label = "Top Left"
+x = 9
+y = 12
+width = 36
+height = 16
+
+[[default.glow.simulator.boxes]]
+id = "tiny-top"
+label = "Tiny Top"
+x = 56
+y = 14
+width = 9
+height = 19
+
+[[default.glow.simulator.boxes]]
+id = "box-top-right"
+label = "Top Right"
+x = 78
+y = 12
+width = 15
+height = 24
 
 [[default.glow.strips]]
-name = "Box1"
+name = "box-bottom-right"
 start = 0
-stop = 12
-colors = ["green", "red", "yellow", "yellow", "red", "green"]
+stop = 48
+colors = ["dodgerblue"]
 fill = true
-delay = 0.3
+delay = 0.2
+box_id = "box-bottom-right"
+path = "u"
+edge = "bottom"
+reverse = true
 
-  [[default.glow.strips.effects]]
-  name = "colored_mirror"
-  colors = ["blue", "orange", "cyan", "yellow"]
+[[default.glow.strips]]
+name = "box-bottom-left"
+start = 48
+stop = 79
+colors = ["darkorange"]
+fill = true
+delay = 0.2
+box_id = "box-bottom-left"
+path = "u"
+edge = "bottom"
+reverse = true
 
-  converge = false
+[[default.glow.strips]]
+name = "square-left"
+start = 79
+stop = 100
+colors = ["orangered"]
+fill = true
+delay = 0.2
+box_id = "square-left"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[default.glow.strips]]
+name = "box-middle"
+start = 100
+stop = 143
+colors = ["deeppink"]
+fill = true
+delay = 0.2
+box_id = "box-middle"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[default.glow.strips]]
+name = "square-right"
+start = 143
+stop = 163
+colors = ["olive"]
+fill = true
+delay = 0.2
+box_id = "square-right"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[default.glow.strips]]
+name = "box-top-left"
+start = 163
+stop = 200
+colors = ["rebeccapurple"]
+fill = true
+delay = 0.2
+box_id = "box-top-left"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[default.glow.strips]]
+name = "tiny-top"
+start = 200
+stop = 220
+colors = ["limegreen"]
+fill = true
+delay = 0.2
+box_id = "tiny-top"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[default.glow.strips]]
+name = "box-top-right"
+start = 220
+stop = 251
+colors = ["darkcyan"]
+fill = true
+delay = 0.2
+box_id = "box-top-right"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[default.glow_remote]
+device = "/dev/input/event0"
+size = 251
+wait = 0.2
+initial_scene = "full-panel-soft"
+
+[[default.glow_remote.scenes]]
+name = "full-panel-soft"
+type = "full_panel"
+colors = ["lightpink", "antiquewhite"]
+ncolors = 10
+
+[[default.glow_remote.scenes]]
+name = "full-panel-warm"
+type = "full_panel"
+colors = ["brown", "chocolate"]
+ncolors = 10
+
+[[default.glow_remote.scenes]]
+name = "full-panel-pink"
+type = "full_panel"
+colors = ["firebrick", "hotpink"]
+ncolors = 10
+
+[[default.glow_remote.scenes]]
+name = "full-panel-green"
+type = "full_panel"
+colors = ["forestgreen", "limegreen"]
+ncolors = 10
+
+[[default.glow_remote.scenes]]
+name = "bookshelf-boxes"
+type = "strip_sequence"
+scale_to_size = true
+
+  [[default.glow_remote.scenes.strips]]
+  name = "box-bottom-right"
+  start = 0
+  stop = 48
+  effect = "colored_mirror"
+  colors = ["darkgreen", "limegreen"]
+  ncolors = 24
+  converge = true
+
+  [[default.glow_remote.scenes.strips]]
+  name = "square-right"
+  start = 48
+  stop = 68
+  effect = "colored_wheel"
+  colors = ["olive", "olivedrab"]
+  ncolors = 5
+
+  [[default.glow_remote.scenes.strips]]
+  name = "box-middle"
+  start = 68
+  stop = 111
+  effect = "colored_wheel"
+  colors = ["deeppink"]
+  ncolors = 2
+
+  [[default.glow_remote.scenes.strips]]
+  name = "box-bottom-left"
+  start = 111
+  stop = 142
+  effect = "colored_wheel"
+  colors = ["bisque"]
+  ncolors = 2
+
+  [[default.glow_remote.scenes.strips]]
+  name = "square-left"
+  start = 142
+  stop = 163
+  effect = "colored_wheel"
+  colors = ["orangered"]
+  ncolors = 2
+
+  [[default.glow_remote.scenes.strips]]
+  name = "box-top-left"
+  start = 163
+  stop = 200
+  effect = "colored_wheel"
+  colors = ["indianred"]
+  ncolors = 2
+
+  [[default.glow_remote.scenes.strips]]
+  name = "tiny-top"
+  start = 200
+  stop = 220
+  effect = "colored_wheel"
+  colors = ["palegreen"]
+  ncolors = 2
+
+  [[default.glow_remote.scenes.strips]]
+  name = "box-top-right"
+  start = 220
+  stop = 251
+  effect = "colored_wheel"
+  colors = ["darkslateblue"]
   ncolors = 1
-  offset = 2
-
-  # [[default.glow.strips.effects]]
-  # name = "dim"
-
-# [[default.glow.strips]]
-# name = "Box2"
-# start = 20
-# stop = 24
-# colors = ["red", "red", "blue", "blue", "green", "green"]
-#   [[default.glow.strips.effects]]
-#   name = "wheel"
-#   offset = 1
-#   clockwise = true
-
-#   [[default.glow.strips.effects]]
-#   name = "colored_wheel"
-#   colors = ["green", "red", "yellow"]
-
 
 #######################################################################################
 ### Production
@@ -72,60 +297,179 @@ delay = 0.3
 
 [production]
 logging__loggers__glow__level = "WARNING"
+glow_remote__size = 260
+glow_remote__initial_scene = "bookshelf-boxes"
+
+[[production.glow.lights]]
+uid = 1
+name = "TV"
+pin = 17
 
 [production.glow.neopixel]
-size = 74
+size = 260
+pin = 10 # GPIO pin connected to the pixels (10 uses SPI /dev/spidev0.0).
+freq_hz = 800000 # LED signal frequency in hertz (usually 800khz)
+dma = 10 # DMA channel to use for generating signal (try 10)
+brightness = 255 # Set to 0 for darkest and 255 for brightest
+invert = false # True to invert the signal (when using NPN transistor level shift)
+channel = 0 # set to '1' for GPIOs 13, 19, 41, 45 or 53
+
+[[production.glow.simulator.boxes]]
+id = "box-bottom-right"
+label = "Bottom Right"
+x = 46
+y = 68
+width = 45
+height = 21
+
+[[production.glow.simulator.boxes]]
+id = "square-right"
+label = "Square Right"
+x = 80
+y = 45
+width = 12
+height = 15
+
+[[production.glow.simulator.boxes]]
+id = "box-middle"
+label = "Middle"
+x = 29
+y = 36
+width = 38
+height = 19
+
+[[production.glow.simulator.boxes]]
+id = "box-bottom-left"
+label = "Bottom Left"
+x = 8
+y = 61
+width = 14
+height = 28
+
+[[production.glow.simulator.boxes]]
+id = "square-left"
+label = "Square Left"
+x = 8
+y = 34
+width = 12
+height = 16
+
+[[production.glow.simulator.boxes]]
+id = "box-top-left"
+label = "Top Left"
+x = 9
+y = 12
+width = 36
+height = 16
+
+[[production.glow.simulator.boxes]]
+id = "tiny-top"
+label = "Tiny Top"
+x = 56
+y = 14
+width = 9
+height = 19
+
+[[production.glow.simulator.boxes]]
+id = "box-top-right"
+label = "Top Right"
+x = 78
+y = 12
+width = 15
+height = 24
 
 [[production.glow.strips]]
-name = "box1-left"
+name = "box-bottom-right"
 start = 0
-stop = 8
-colors = []
-
-  [[production.glow.strips.effects]]
-  name = "colored_wheel"
-  colors = ["none", "white"]
-  ncolors = 2
-  converge = false
-
-  # [[production.glow.strips.effects]]
-  # name = "breath_dim"
-  # step = 1
+stop = 50
+colors = ["dodgerblue"]
+fill = true
+delay = 0.2
+box_id = "box-bottom-right"
+path = "u"
+edge = "bottom"
+reverse = true
 
 [[production.glow.strips]]
-name = "box1-bottom"
-start = 8
-stop = 38
-colors = []
-
-  [[production.glow.strips.effects]]
-  name = "colored_mirror"
-  # colors = ["none", "white", "none", "white", "white", "none", "white", "white", "white", "white", "none", "none", "none", "none", 'none', 'none', 'none', 'none', 'white', 'white', 'white', 'white', 'none', 'white', 'white', 'none', 'white', 'none']
-  colors = ["none", "cyan", "none", "cyan", "cyan", "none", "cyan", "cyan", "cyan", "cyan", "none", "none", "none", "none", 'none', 'none', 'none', 'none', 'cyan', 'cyan', 'cyan', 'cyan', 'none', 'cyan', 'cyan', 'none', 'cyan', 'none']
-  ncolors = 1
-  converge = false
-
+name = "box-bottom-left"
+start = 50
+stop = 82
+colors = ["darkorange"]
+fill = true
+delay = 0.2
+box_id = "box-bottom-left"
+path = "u"
+edge = "bottom"
+reverse = true
 
 [[production.glow.strips]]
-name = "box1-right"
-start = 38
-stop = 46
-colors = []
+name = "square-left"
+start = 82
+stop = 104
+colors = ["orangered"]
+fill = true
+delay = 0.2
+box_id = "square-left"
+path = "u"
+edge = "bottom"
+reverse = false
 
-  [[production.glow.strips.effects]]
-  name = "colored_wheel"
-  colors = ["none", "white"]
-  ncolors = 2
-  clockwise = true
+[[production.glow.strips]]
+name = "box-middle"
+start = 104
+stop = 148
+colors = ["deeppink"]
+fill = true
+delay = 0.2
+box_id = "box-middle"
+path = "u"
+edge = "bottom"
+reverse = false
 
-# [[production.glow.strips]]
-# name = "box1-top"
-# start = 46
-# stop = 74
-# colors = []
+[[production.glow.strips]]
+name = "square-right"
+start = 148
+stop = 169
+colors = ["olive"]
+fill = true
+delay = 0.2
+box_id = "square-right"
+path = "u"
+edge = "bottom"
+reverse = false
 
-#   [[production.glow.strips.effects]]
-#   name = "colored_mirror"
-#   colors = ["none", "white", "none", "white", "white", "none", "white", "white", "white", "white", "none", "none", "none", "none", 'none', 'none', 'none', 'none', 'white', 'white', 'white', 'white', 'none', 'white', 'white', 'none', 'white', 'none']
-#   ncolors = 1
-#   converge = false
+[[production.glow.strips]]
+name = "box-top-left"
+start = 169
+stop = 207
+colors = ["rebeccapurple"]
+fill = true
+delay = 0.2
+box_id = "box-top-left"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[production.glow.strips]]
+name = "tiny-top"
+start = 207
+stop = 228
+colors = ["limegreen"]
+fill = true
+delay = 0.2
+box_id = "tiny-top"
+path = "u"
+edge = "bottom"
+reverse = false
+
+[[production.glow.strips]]
+name = "box-top-right"
+start = 228
+stop = 260
+colors = ["darkcyan"]
+fill = true
+delay = 0.2
+box_id = "box-top-right"
+path = "u"
+edge = "bottom"
+reverse = false

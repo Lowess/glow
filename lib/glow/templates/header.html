@@ -1,9 +1,11 @@
 {% block header %}
-<nav class="navbar">
-  <div class="container">
-    <ul class="nav navbar-nav mx-auto">
-      <h1 class="kubefont">Glow</h1>
-    </ul>
+<nav class="navbar glow-navbar">
+  <div class="container glow-brandbar">
+    <a class="glow-brand" href="{{ url_for('ui.display') }}">
+      <span class="glow-brand-mark"></span>
+      <span class="glow-brand-text kubefont">Glow</span>
+      <span class="glow-brand-credit">by 110'Lab</span>
+    </a>
   </div>
 </nav>
 {% endblock %}

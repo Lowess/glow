@@ -1,9 +1,27 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-"""WSGI callable."""
+"""Package entrypoint for the Glow web service."""
+
+import sys
 
 import gunicorn.app.wsgiapp as wsgi
-from glow import create_app  # noqa: F401
 
-wsgi.run()
+
+def main() -> None:
+    if len(sys.argv) == 1:
+        sys.argv.extend(
+            [
+                "glow.wsgi:create_app()",
+                "-c",
+                "python:glow.gunicorn",
+                "-w",
+                "1",
+            ]
+        )
+
+    wsgi.run()
+
+
+if __name__ == "__main__":
+    main()

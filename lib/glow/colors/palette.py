@@ -154,3 +154,53 @@ palette = {
     "yellow": Color(255, 255, 0),
     "yellowgreen": Color(154, 205, 50),
 }
+
+modern_palette = {
+    # Blanc Blue Violet
+    "aliceblue": palette["aliceblue"],
+    "lightpink": palette["lightpink"],
+    "violet": palette["violet"],
+    "antiquewhite": palette["antiquewhite"],
+    # Blue clair
+    "aqua": palette["aqua"],
+    "aquamarine": palette["aquamarine"],
+    # Cyan
+    "cyan": palette["cyan"],
+    "darkcyan": palette["darkcyan"],
+    "lightseagreen": palette["lightseagreen"],
+    "mediumseagreen": palette["mediumseagreen"],
+    "mediumspringgreen": palette["mediumspringgreen"],
+    "seagreen": palette["seagreen"],
+    # Blue
+    "darkblue": palette["darkblue"],
+    "midnightblue": palette["midnightblue"],
+    "darkslateblue": palette["darkslateblue"],
+    "dodgerblue": palette["dodgerblue"],
+    "palegreen": palette["palegreen"],
+    # Yellow / Orange / Amber
+    "brown": palette["brown"],
+    "chocolate": palette["chocolate"],
+    "darkgoldenrod": palette["darkgoldenrod"],
+    "goldenrod": palette["goldenrod"],
+    "darkorange": palette["darkorange"],
+    "indianred": palette["indianred"],
+    "orange": palette["orange"],
+    "orangered": palette["orangered"],
+    "peru": palette["peru"],
+    "saddlebrown": palette["saddlebrown"],
+    "sienna": palette["sienna"],
+    "bisque": palette["bisque"],
+    # Pink
+    "firebrick": palette["firebrick"],
+    "hotpink": palette["hotpink"],
+    "blueviolet": palette["blueviolet"],
+    "darkorchid": palette["darkorchid"],
+    "orchid": palette["orchid"],
+    "rebeccapurple": palette["rebeccapurple"],
+    "deeppink": palette["deeppink"],
+    # Green
+    "forestgreen": palette["forestgreen"],
+    "limegreen": palette["limegreen"],
+    "olive": palette["olive"],
+    "olivedrab": palette["olivedrab"],
+}

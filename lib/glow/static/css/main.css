@@ -59,6 +59,74 @@ footer {
   background-color: var(--MENU-BG-color);
 }
 
+.glow-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background:
+    linear-gradient(180deg, rgba(18, 13, 10, 0.96), rgba(18, 13, 10, 0.72));
+  border-bottom: 1px solid rgba(243, 169, 59, 0.14);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.glow-brandbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 78px;
+}
+
+.glow-brand,
+.glow-brand:hover,
+.glow-brand:focus {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.85rem;
+  color: #f5e8d2;
+  text-decoration: none;
+}
+
+.glow-brand-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3a93b, #6fe7ff);
+  box-shadow:
+    0 0 0 4px rgba(243, 169, 59, 0.14),
+    0 0 22px rgba(111, 231, 255, 0.35);
+}
+
+.glow-brand-text {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.glow-brand-credit {
+  color: #c9b18b;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.glow-footer {
+  padding: 1.25rem 0 2rem;
+  background: transparent;
+}
+
+.glow-footer-copy {
+  margin: 0;
+  color: #c9b18b;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .content {
     padding: 15px;
     background-color: var(--CONTENT-BG-color);

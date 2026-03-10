@@ -1,2 +1,0 @@
-# Check setup.py
--e '.[tests]'

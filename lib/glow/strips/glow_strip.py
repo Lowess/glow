@@ -18,7 +18,17 @@ class GlowMode(Enum):
 
 class GlowStrip:
     def __init__(
-        self, name, strip, start, stop, effects: list = None, delay: float = 0.0
+        self,
+        name,
+        strip,
+        start,
+        stop,
+        effects: list = None,
+        delay: float = 0.0,
+        box_id: str = None,
+        edge: str = None,
+        path: str = None,
+        reverse: bool = False,
     ):
         # Create NeoPixel object with appropriate configuration.
         # Intialize the library (must be called once before other functions).
@@ -27,10 +37,14 @@ class GlowStrip:
         self._slice = slice(start, stop)
         self._effects = effects
         self._delay = delay
+        self._box_id = box_id
+        self._edge = edge
+        self._path = path
+        self._reverse = reverse
 
     def __repr__(self):
         return "<{}>(slice=[{}:{}], effect={})".format(
-            self._strip, self._slice.start, self._slice.stop, self._effect
+            self._strip, self._slice.start, self._slice.stop, self._effects
         )
 
     def __str__(self):
@@ -46,6 +60,18 @@ class GlowStrip:
             "start": self.start,
             "stop": self.stop,
             "effects": [e.to_json() for e in self.effects],
+        }
+
+    def to_simulator_json(self):
+        return {
+            "name": self.name,
+            "start": self.start,
+            "stop": self.stop,
+            "box_id": self.box_id,
+            "edge": self.edge,
+            "path": self.path,
+            "reverse": self.reverse,
+            "size": len(self),
         }
 
     @property
@@ -68,17 +94,36 @@ class GlowStrip:
     def effects(self):
         return self._effects
 
+    @property
+    def box_id(self):
+        return self._box_id
+
+    @property
+    def edge(self):
+        return self._edge
+
+    @property
+    def reverse(self):
+        return self._reverse
+
+    @property
+    def path(self):
+        return self._path
+
     def off(self):
         """Switch off the strip."""
         for i in range(int(self.start), int(self.stop)):
             self._strip.setPixelColor(i, palette["none"])
+        self.show()
+
+    def show(self) -> None:
         self._strip.show()
 
     def colorize(self, color, start=None, stop=None):
         """
-            Colorize strip leds with `color` from `start` to `stop`.
-            By default the whole strip will be colorized if `start and `stop`
-            remain `None`.
+        Colorize strip leds with `color` from `start` to `stop`.
+        By default the whole strip will be colorized if `start and `stop`
+        remain `None`.
         """
 
         if start is None:
@@ -86,11 +131,11 @@ class GlowStrip:
         if stop is None:
             stop = self.stop
 
-        logger.info("Colorize from {} -> {}".format(start, stop))
+        logger.info(f"Colorize from {start} -> {stop} with [{color}]")
         for i in range(int(start), int(stop)):
             self.strip.setPixelColor(i, color)
 
-    def paint(self, pixels):
+    def paint(self, pixels) -> None:
         for i, pixel in enumerate(pixels):
             # logger.info("Painting [{}] in {}".format(self.start + i, pixel))
             self._strip.setPixelColor(self.start + i, pixel)
@@ -99,6 +144,12 @@ class GlowStrip:
         self._strip.setBrightness(brightness)
 
     def render(self):
+        if not self._effects:
+            self.show()
+            if self._delay:
+                sleep(self._delay)
+            return
+
         new_pixels = []
         new_brightness = None
 
@@ -112,6 +163,11 @@ class GlowStrip:
                 )
             )
 
+            effect.set_context(
+                strip_start=self.start,
+                strip_stop=self.stop,
+                total_pixels=self._strip.numPixels(),
+            )
             new_sub_pixels, new_brightness = effect.apply(sub_pixels)
 
             logger.debug(
@@ -123,9 +179,6 @@ class GlowStrip:
             new_pixels += new_sub_pixels
 
             self.paint(new_sub_pixels)
-            self._strip.show()
-
-            logger.info(self)
 
             if new_brightness is not None:
                 logger.debug(
@@ -135,4 +188,5 @@ class GlowStrip:
                 )
                 self.dim(brightness=new_brightness)
 
+            self.show()
             sleep(self._delay)

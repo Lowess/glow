@@ -25,7 +25,7 @@ def init_jobs(scheduler):
 
 
 def init_scheduler(scheduler):
-    """ NOTE: Really interesting finding. The scheduler does not kick off at all when
+    """NOTE: Really interesting finding. The scheduler does not kick off at all when
     ### There are no jobs registered in the job_store hence that dummy job by default
     ### to check on the scheduler_health periodically. This function could simply be
     ### a simple dummy(): pass function just so that there is always a job to run
